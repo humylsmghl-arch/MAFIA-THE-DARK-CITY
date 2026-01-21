@@ -137,8 +137,12 @@ const Lobby: React.FC<LobbyProps> = ({ mode, userProfile, onStart, onCancel, onU
 
   if (mode === GameMode.FRIENDS && subMode === 'selection') {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-950">
-        <div className="w-full max-w-2xl space-y-8 animate-in fade-in zoom-in duration-500">
+      <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-950 relative overflow-hidden">
+        <div className="fixed inset-0 pointer-events-none">
+          <img src="https://images.unsplash.com/photo-1516053303027-24bf5aa6cc1c?q=80&w=1600" className="w-full h-full object-cover opacity-60 grayscale" alt="scary-lobby-bg" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/60"></div>
+        </div>
+        <div className="w-full max-w-2xl space-y-8 animate-in fade-in zoom-in duration-500 relative z-10">
           <div className="text-center space-y-4">
             <h2 className="text-5xl font-serif text-white italic tracking-tighter">Friends Only</h2>
             <p className="text-zinc-500 uppercase tracking-widest text-xs font-bold">HUMAN CONNECTIONS • NO BOTS ALLOWED</p>
@@ -178,6 +182,11 @@ const Lobby: React.FC<LobbyProps> = ({ mode, userProfile, onStart, onCancel, onU
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-950 relative overflow-hidden">
+      <div className="fixed inset-0 pointer-events-none">
+        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1600" className="w-full h-full object-cover opacity-60 grayscale" alt="scary-lobby-bg" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/60"></div>
+      </div>
+
       {showMapSelection && (
         <MapSelection 
           userProfile={userProfile}
@@ -229,10 +238,10 @@ const Lobby: React.FC<LobbyProps> = ({ mode, userProfile, onStart, onCancel, onU
                 <div>
                   <label className="block text-[10px] uppercase tracking-widest text-zinc-500 font-bold mb-3">Domain Selection</label>
                   <div 
-                    className="relative h-40 w-full rounded-2xl overflow-hidden border-2 border-zinc-800 shadow-lg cursor-default group"
+                    className="relative h-40 w-full rounded-2xl overflow-hidden border-2 border-zinc-800 shadow-lg cursor-default group bg-[url('https://images.unsplash.com/photo-1505635330303-d3f146aa16fe?q=80&w=800')] bg-cover bg-center"
                   >
-                    <img src={currentMap.thumbnail} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="map" />
-                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                    <img src={currentMap.thumbnail} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110 opacity-60" alt="map" />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                       <div className="text-center">
                         <p className="font-serif italic text-4xl font-bold tracking-tight drop-shadow-[0_2px_4px_rgba(0,0,0,1)] text-[#b91c1c] [text-shadow:_0_0_15px_rgba(185,28,28,0.7)] animate-pulse">
                           {currentMap.name}

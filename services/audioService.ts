@@ -2,6 +2,8 @@
 class AudioService {
   private sounds: Record<string, HTMLAudioElement> = {};
   private bgm: HTMLAudioElement | null = null;
+  private windGusts: HTMLAudioElement | null = null;
+  private whispers: HTMLAudioElement | null = null;
   private isMuted: boolean = false;
   private initialized: boolean = false;
 
@@ -19,14 +21,24 @@ class AudioService {
     };
 
     /**
-     * Haunted Graveyard Ambience.
-     * A hollow, eerie wind sound that provides a constant, chilling atmosphere.
+     * Layered Horror Ambiance.
+     * Combining hollow wind, heavy gusts, and ghostly whispers for a truly chilling graveyard atmosphere.
      */
     this.bgm = new Audio('https://actions.google.com/sounds/v1/weather/wind_hollow.ogg');
-    if (this.bgm) {
-      this.bgm.loop = true;
-      this.bgm.volume = 0.5; // Medium volume
-    }
+    this.windGusts = new Audio('https://actions.google.com/sounds/v1/weather/wind_heavy_gusts.ogg');
+    this.whispers = new Audio('https://actions.google.com/sounds/v1/horror/ghostly_whisper.ogg');
+
+    [this.bgm, this.windGusts, this.whispers].forEach(audio => {
+      if (audio) {
+        audio.loop = true;
+        audio.preload = 'auto';
+      }
+    });
+
+    // Balanced volumes to ensure ambiance is spooky but not overpowering
+    if (this.bgm) this.bgm.volume = 0.4;
+    if (this.windGusts) this.windGusts.volume = 0.25;
+    if (this.whispers) this.whispers.volume = 0.15;
 
     Object.values(this.sounds).forEach(audio => {
       audio.preload = 'auto';
@@ -46,11 +58,11 @@ class AudioService {
       return;
     }
     
-    if (this.bgm) {
-      this.bgm.play().catch(e => {
-        console.debug('BGM play deferred until user interaction:', e);
+    [this.bgm, this.windGusts, this.whispers].forEach(audio => {
+      audio?.play().catch(e => {
+        console.debug('Ambient layer play deferred until user interaction:', e);
       });
-    }
+    });
     
     this.initialized = true;
   }
@@ -59,8 +71,12 @@ class AudioService {
    * Ensures the background scary noise is playing if it was paused or blocked.
    */
   public forcePlayBGM() {
-    if (this.bgm && this.bgm.paused && !this.isMuted) {
-      this.bgm.play().catch(e => console.debug('BGM force play failed:', e));
+    if (!this.isMuted) {
+      [this.bgm, this.windGusts, this.whispers].forEach(audio => {
+        if (audio && audio.paused) {
+          audio.play().catch(e => console.debug('Ambient layer force play failed:', e));
+        }
+      });
     }
   }
 
@@ -69,9 +85,11 @@ class AudioService {
     Object.values(this.sounds).forEach(audio => {
       audio.muted = this.isMuted;
     });
-    if (this.bgm) {
-      this.bgm.muted = this.isMuted;
-    }
+    [this.bgm, this.windGusts, this.whispers].forEach(audio => {
+      if (audio) {
+        audio.muted = this.isMuted;
+      }
+    });
     return this.isMuted;
   }
 

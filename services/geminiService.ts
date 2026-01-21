@@ -53,21 +53,38 @@ export const getCPUMessage = async (
   const playerDetails = others.map(p => `${p.name}`).join(", ");
   const recentHistory = history.slice(-15).map(m => `[${m.senderName}]: ${m.text}`).join("\n");
   
+  // Choose a random personality archetype for the message
+  const archetypes = [
+    "Paranoid and stuttering",
+    "Coldly logical and evidence-based",
+    "Aggressive and finger-pointing",
+    "Quiet, observational, and suspicious",
+    "Over-defensive and anxious",
+    "The 'team-leader' who wants everyone to coordinate",
+    "A skeptic who doubts everyone's claims"
+  ];
+  const archetype = archetypes[Math.floor(Math.random() * archetypes.length)];
+
   const prompt = `
-    Identity: ${cpuPlayer.name}. Role: ${cpuPlayer.role} (Keep this secret if Mafia).
+    Identity: ${cpuPlayer.name}. 
+    Archetype: ${archetype}.
+    Real Role: ${cpuPlayer.role} (KEEP THIS SECRET IF MAFIA, ACT LIKE A SCARED INNOCENT).
     Current Phase: Discussion. Day: ${gameState.dayNumber}.
-    This is your message #${messageCount + 1} of 5.
+    Message #${messageCount + 1} of 2.
+
+    CRITICAL INSTRUCTIONS:
+    1. DYNAMIC PERSONALITY: Use the specified archetype: "${archetype}".
+    2. TWO LINES: You MUST generate EXACTLY TWO distinct sentences (lines) per message.
+       - Line 1: A unique proof of innocence or defense explaining why you are NOT Mafia.
+       - Line 2: A unique suspicion directed at another player from: ${playerDetails}.
+    3. NO REPETITION: The lines MUST be new. Do not repeat arguments, logic, or phrasing used previously in this chat.
+    4. HUMAN VIBES: Use natural language, hesitations (uh, ...), or strong emotions appropriate for your archetype.
+    5. NO REVEALS: Do not reveal specific power roles like Doctor or Detective directly.
     
-    STRICT INSTRUCTIONS:
-    1. Generate ONE short horror-themed sentence (max 15 words).
-    2. Explicitly defend yourself (state you are NOT Mafia/Innocent).
-    3. Accuse someone from: ${playerDetails}.
-    4. Be unique. Use chilling metaphors.
-    
-    Recent Chat:
+    Recent Chat History:
     ${recentHistory}
     
-    Write your unique message:
+    Generate EXACTLY TWO lines of unique dialogue:
   `;
 
   try {
@@ -76,13 +93,13 @@ export const getCPUMessage = async (
       contents: prompt,
       config: {
         temperature: 0.9,
-        maxOutputTokens: 60,
+        maxOutputTokens: 100,
         thinkingConfig: { thinkingBudget: 0 }
       }
     });
     return response.text.trim().replace(/^["']|["']$/g, '');
   } catch (error) {
-    return `${cpuPlayer.name} stares into the void, pointing a trembling finger at the shadows.`;
+    return `Look, I've just been keeping my head down and trying to survive this nightmare. I don't like how ${others[0]?.name || 'someone'} is looking at me though.`;
   }
 };
 

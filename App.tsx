@@ -143,7 +143,6 @@ const App: React.FC = () => {
       } else if (prev.nightSubPhase === NightSubPhase.DOCTOR_TURN) {
         return { ...prev, nightSubPhase: NightSubPhase.DETECTIVE_TURN, nightTimer: 10 };
       } else if (prev.nightSubPhase === NightSubPhase.DETECTIVE_TURN) {
-        // Night is over, resolve immediately
         setTimeout(() => resolveNight(actions), 0);
         return { ...prev, phase: Phase.DAY, nightSubPhase: undefined, nightTimer: undefined };
       }
@@ -158,13 +157,11 @@ const App: React.FC = () => {
       if (prev.nightSubPhase === NightSubPhase.DOCTOR_TURN) actions.doctorTarget = targetId;
       if (prev.nightSubPhase === NightSubPhase.DETECTIVE_TURN) actions.detectiveTarget = targetId;
       
-      // Delay transition slightly for UX
       setTimeout(() => handleNightTransition(actions), 500);
       return { ...prev, nightActions: actions };
     });
   }, [handleNightTransition]);
 
-  // Automated CPU Night Actions
   useEffect(() => {
     if (gameState.phase === Phase.NIGHT && gameState.nightSubPhase) {
       const currentPlayer = gameState.players.find(p => p.isSelf);
@@ -179,7 +176,6 @@ const App: React.FC = () => {
           let targetId = '';
 
           if (gameState.nightSubPhase === NightSubPhase.MAFIA_TURN) {
-            // 80% chance for CPU Mafia to successfully kill someone
             if (Math.random() < 0.8) {
               const cpuMafia = alivePlayers.find(p => p.role === Role.MAFIA && p.isCPU);
               if (cpuMafia) {
@@ -187,14 +183,12 @@ const App: React.FC = () => {
               }
             }
           } else if (gameState.nightSubPhase === NightSubPhase.DOCTOR_TURN) {
-            // Low chance (approx 20%) for CPU Doctor to successfully save the right person
             if (Math.random() < 0.2) {
               const cpuDoc = alivePlayers.find(p => p.role === Role.DOCTOR && p.isCPU);
               if (cpuDoc) {
                 targetId = await getCPUDecision(cpuDoc, gameState, gameState.messages);
               }
             } else {
-              // Doctor chooses random or misses
               targetId = ''; 
             }
           } else if (gameState.nightSubPhase === NightSubPhase.DETECTIVE_TURN) {
@@ -230,6 +224,7 @@ const App: React.FC = () => {
 
       const voteCounts: Record<string, number> = {};
       Object.values(finalVotes).forEach((targetId: string) => {
+        // Fix: Use 'voteCounts' instead of 'counts' which was undefined in this scope
         voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
       });
 
@@ -290,7 +285,7 @@ const App: React.FC = () => {
             return current;
           }
           const aliveCPUs = current.players.filter(p => p.isAlive && p.isCPU);
-          const cpuToTalk = aliveCPUs.find(cpu => (current.cpuChatCounts?.[cpu.id] || 0) < 5);
+          const cpuToTalk = aliveCPUs.find(cpu => (current.cpuChatCounts?.[cpu.id] || 0) < 2);
           
           if (cpuToTalk) {
             const count = current.cpuChatCounts?.[cpuToTalk.id] || 0;
@@ -302,7 +297,7 @@ const App: React.FC = () => {
           }
           return current;
         });
-      }, 2500);
+      }, 3500);
       return () => clearInterval(cpuChatInterval);
     }
   }, [gameState.phase, addMessage]);
@@ -422,8 +417,8 @@ const App: React.FC = () => {
       <div className="min-h-screen flex flex-col items-center justify-center p-4 overflow-hidden relative bg-[#010101] selection:bg-red-600/30" onClick={startHorrorAudio}>
         <div className="horror-bg-overlay"></div>
         <div className="fixed inset-0 pointer-events-none">
-          <img src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=1600" className="w-full h-full object-cover opacity-30 grayscale blur-[2px]" alt="graveyard" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/80"></div>
+          <img src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=1600" className="w-full h-full object-cover opacity-70 grayscale" alt="graveyard" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/60"></div>
         </div>
         <div className="horror-specter">
           <div className="eye"><div className="blood-stream"></div><div className="blood-drip"></div></div>
@@ -495,7 +490,7 @@ const App: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-zinc-950 text-white font-sans overflow-hidden" onClick={startHorrorAudio}>
       <div className="horror-bg-overlay"></div>
       <div className="fixed inset-0 pointer-events-none">
-         <img src={currentMap.thumbnail} className="w-full h-full object-cover opacity-30 grayscale scale-110 blur-sm" alt="bg" />
+         <img src={currentMap.thumbnail} className="w-full h-full object-cover opacity-60 grayscale scale-110" alt="bg" />
       </div>
       <header className="relative z-20 flex items-center justify-between p-6 border-b border-zinc-800/50 backdrop-blur-md bg-black/40">
         <div className="flex items-center gap-4">
